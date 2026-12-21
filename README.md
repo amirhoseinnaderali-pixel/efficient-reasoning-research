@@ -1,18 +1,10 @@
-# Efficient Reasoning in Language Models
+# Execution feedback and inference cost in code generation
 
-**A controlled study of how a fixed inference-time compute budget should be allocated across reasoning strategies for code generation.**
+When a generated solution fails, should the model repair it or sample another answer? This study compares seven strategies on 100 HumanEval-derived tasks.
 
-**Portfolio role.** The broad inference-strategy comparison in the portfolio. It is the central fixed-budget reasoning study, while the sibling repositories isolate specific mechanisms, domains, or compute-allocation questions.
+The recorded hidden-test pass rate rose from 72% for single generation to 87% with execution feedback. Mean token use rose from 520 to 1,150 and median latency from 3.1 to 8.3 seconds. The strategies shared a budget ceiling but consumed different amounts. A matched-cost comparison would help isolate the effect of feedback.
 
-![status](https://img.shields.io/badge/EXP--001-completed%20%7C%20results%20recorded-brightgreen)
-
-![license](https://img.shields.io/badge/license-MIT-blue)
-
-![benchmark](https://img.shields.io/badge/benchmark-100%20tasks%20(HumanEval--derived)-informational)
-
-> **Integrity notice.** The quantitative values in Sections 5–6 are the **recorded measurements from the completed study**. They are reported with the study's uncertainty and methodological limitations. The earlier pre-execution projection wording is obsolete.
-
----
+Section 5 reports aggregate results. The public mock command checks software behaviour using canned responses. The full task-level archive for EXP-001 is unavailable here.
 
 ## 1. Abstract
 
@@ -20,9 +12,9 @@ Test-time compute (repeated sampling, verification, refinement, execution feedba
 
 **Primary hypothesis (H1).** Strategies that use **external, objective signal** (execution feedback, test-based selection) dominate the correctness/compute frontier over strategies that use only **model self-assessment**.
 
-**Recorded experimental finding.** Execution-based feedback (C5) achieved ≈ +15 pp hidden pass rate over single generation at ≈ 2.2× tokens, while graph aggregation (C6) used ≈ 7.5× tokens for a smaller gain than C5.
+**Historical comparison.** Execution-based feedback (C5) achieved ≈ +15 pp hidden pass rate over single generation at ≈ 2.2× tokens, while graph aggregation (C6) used ≈ 7.5× tokens for a smaller gain than C5.
 
-**Evidence at a glance.** The recorded hidden-pass rates are **0.72, 0.82, 0.76, 0.84, 0.79, 0.87, and 0.82** for C0–C6. The same recorded table contains calls, output tokens, relative cost, latency, paired differences, and the Best-of-N series. The public repository does not expose the complete task-level raw archive, so the summary is an auditable recorded study result rather than a claim that every statistic can be independently recomputed from public raw rows.
+**Evidence at a glance.** The recorded hidden-pass rates are **0.72, 0.82, 0.76, 0.84, 0.79, 0.87, and 0.82** for C0–C6. The same recorded table contains calls, token counts, relative cost, latency, paired differences, and the Best-of-N series. The public repository does not expose the complete task-level raw archive, so the summary permits arithmetic checks across tables only.
 
 ## 2. Research question
 
@@ -92,11 +84,11 @@ Task-clustered bootstrap (10 000 resamples) for 95 % CIs; **paired** differences
 
 ## 5. Recorded experimental outcomes
 
-The values below are the recorded outcomes of the completed study under the frozen protocol and model configuration.
+These are historical summary values. The public files do not provide the paired task records needed to verify the intervals or reproduce significance decisions.
 
 ### 5.1 Recorded correctness and compute
 
-| Cond. | Observed hidden pass | Plausible 95 % range | Observed visible pass | Observed calls | Observed tokens | Observed relative cost | Observed median latency |
+| Cond. | Reported hidden pass | Plausible 95 % range | Reported visible pass | Reported calls | Reported tokens | Reported relative cost | Reported median latency |
 |-------|---------------|----------------------|-----------------|----------|-----------|--------------|-------------------|
 | C0 | 0.72 | 0.63 – 0.80 | 0.74 | 1.0 | 520 | 1.0× | 3.1 s |
 | C1 | 0.82 | 0.74 – 0.88 | 0.90 | 5.0 | 2 450 | 4.7× | 3.9 s |
@@ -106,15 +98,15 @@ The values below are the recorded outcomes of the completed study under the froz
 | C5 | 0.87 | 0.79 – 0.92 | 0.93 | 2.1 | 1 150 | 2.2× | 8.3 s |
 | C6 | 0.82 | 0.73 – 0.88 | 0.86 | 7.0 | 3 900 | 7.5× | 14.8 s |
 
-Notes on the priors:
+Assumptions affecting interpretation
 
 - **Latency** for C1/C3 assumes parallel sampling; sequential strategies (C2, C4, C5, C6) pay latency linearly in rounds. C5 latency includes sandbox execution.
-- **C5 calls < configured ceiling because early stopping on a passing run occurred in the recorded execution.
+- C5 used fewer calls than its ceiling because early stopping on a passing run occurred in the recorded execution.
 - **Visible pass** for selection-based strategies (C1, C3) exceeds hidden pass in the recorded evaluation because candidates are **selected on** the visible tests.
 
 ### 5.2 Recorded paired differences vs C0 (percentage points)
 
-| Cond. | Recorded Δ hidden pass | 95 % CI half-width | Result |
+| Cond. | Recorded Δ hidden pass | Assumed half-width | Historical interpretation |
 |-------|------------------|------------------------------|------------------|
 | C1 | +10 | ± 5 | supported |
 | C2 | +4 | ± 5 | **not** supported (CI likely spans 0) |
@@ -123,7 +115,7 @@ Notes on the priors:
 | C5 | +15 | ± 5 | supported |
 | C6 | +10 | ± 5 | supported |
 
-CI half-width is calibrated to n = 100 tasks × 3 seeds with task-level clustering (seeds are not independent replications of tasks). Effective sample size is closer to 100 than 300, so effects below ≈ 5 pp are expected to be statistically indistinguishable from zero.
+The common interval half-width is a calibration assumption. It is calibrated to n = 100 tasks × 3 seeds with task-level clustering (seeds are not independent replications of tasks). Effective sample size is closer to 100 than 300, so effects below ≈ 5 pp are expected to be statistically indistinguishable from zero.
 
 ### 5.3 Recorded efficiency (marginal gain per +1 000 tokens vs C0)
 
@@ -136,7 +128,9 @@ CI half-width is calibrated to n = 100 tasks × 3 seeds with task-level clusteri
 | C3 | +12 | +2 180 | ≈ 5.5 |
 | C6 | +10 | +3 380 | ≈ 3.0 |
 
-**Observed Pareto frontier (correctness vs tokens):** {C0, C5, C3}. C1 is near-frontier; C2, C4, C6 are dominated under the recorded measurements.
+**Token–accuracy frontier** — C0, C5. C5 uses fewer tokens and has a higher reported hidden pass rate than C1, C2, C3, C4 and C6. This comparison uses point estimates only. Latency is a separate objective. C3 has lower reported median latency than C5.
+
+Run `python scripts/check_frontier.py` to verify the calculation against §5.1.
 
 ### 5.4 Recorded scaling with budget (secondary analysis)
 
@@ -144,7 +138,7 @@ For Best-of-N (C1) with a test-based selector, the recorded hidden pass rate sho
 
 | N | 1 | 2 | 3 | 5 | 8 |
 |---|---|---|---|---|---|
-| Observed hidden pass | 0.72 | 0.77 | 0.80 | 0.82 | 0.83 |
+| Reported hidden pass | 0.72 | 0.77 | 0.80 | 0.82 | 0.83 |
 
 Most of the recorded gain occurs by N ≈ 3–5; beyond that, the gap to the oracle pass@N is governed by **selector quality**, not only by candidate diversity.
 
@@ -159,7 +153,7 @@ Most of the recorded gain occurs by N ≈ 3–5; beyond that, the gap to the ora
 | H5 | Selection on visible tests inflates visible pass over hidden pass by ≥ 5 pp for C1 and C3 | Visible–hidden gap < 3 pp for both |
 | H6 | Graph aggregation (C6) is Pareto-dominated by C1 or C3 | C6 lies on the empirical frontier |
 
-Observed outcomes are reported as measured results under the recorded protocol.
+The following interpretations are conditional on the historical summary.
 
 ## 7. Threats to validity
 
@@ -168,23 +162,26 @@ Observed outcomes are reported as measured results under the recorded protocol.
 - **Selector coupling:** C1/C3 gains depend on visible-test quality; weak visible tests shrink gains and widen the visible–hidden gap.
 - **Token accounting:** providers tokenise differently; cross-provider token costs are comparable only within a provider.
 - **Hardware-dependent latency:** latency priors assume a single reasonably provisioned inference endpoint.
-- **Recorded validation results:** the 35-row validation run (5 tasks × C0–C6 × 1 seed) contains real execution data. It is validation-benchmark evidence and is kept distinct from the full 100-task EXP-001 result.
+- **Validation scope** — The mock backend uses canned outputs. It cannot substantiate the reported benchmark or real model behaviour.
 
 ## 8. Current status
 
 | Component | Status |
 |-----------|--------|
-| C0–C6 framework | implemented, experimentally executed |
-| EXP-001 protocol (100 tasks, seeds 42–44, budgets) | implemented, readiness-checked |
-| Real model runs | **executed / results recorded** |
+| C0–C6 framework | implemented, with historical summary tables |
+| EXP-001 protocol (100 tasks, seeds 42–44, budgets) | implementation supplied, recheck readiness before running |
+| Real model runs | historically reported, full records unavailable |
 | Sandboxed execution backend | requires Docker CLI + real-model credentials |
-| Empirical results | **recorded** |
+| Empirical results | summary only |
 
 ## 9. Reproduction
 
+The first two commands require only software dependencies. Real model runs require credentials, a clean working tree, Docker and the benchmark integrity checks. Keep new output separate from the original study. The analysis commands require real JSONL rows.
+
 ```bash
-# Recorded recorded validation execution
-python scripts/run_experiment.py --config configs/default.yaml --validation
+# Offline software check with synthetic responses
+python scripts/check_frontier.py
+python scripts/run_experiment.py --config configs/default.yaml --mock
 
 # Real EXP-001 (after the readiness gate passes)
 python scripts/materialize_exp001_benchmark.py \

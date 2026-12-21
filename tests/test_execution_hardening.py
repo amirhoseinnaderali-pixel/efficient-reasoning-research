@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from efficient_reasoning.benchmarks.loader import benchmark_sha256
+
 from efficient_reasoning.experiments.execution_environment import check_docker, check_model_access
 from efficient_reasoning.evaluation.evaluator import VisibleEvaluator
 from efficient_reasoning.experiments.readiness import validate_materialized_benchmark
@@ -52,6 +54,10 @@ def test_mismatched_materialized_benchmark_fails_closed(tmp_path):
     task["metadata"]["test_sha256"] = "0" * 64
     out = tmp_path / "tasks.jsonl"
     out.write_text(json.dumps(task) + "\n")
+    # Check integrity first, then isolate the count check using the fixture digest.
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        validate_materialized_benchmark(manifest, out)
+    manifest["integrity"]["materialized_benchmark_sha256"] = benchmark_sha256(out)
     with pytest.raises(ValueError, match="task count mismatch"):
         validate_materialized_benchmark(manifest, out)
 
