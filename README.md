@@ -1,18 +1,10 @@
-# Efficient Reasoning in Language Models
+# Execution feedback and inference cost in code generation
 
-**A controlled study of how a fixed inference-time compute budget should be allocated across reasoning strategies for code generation.**
+When a generated solution fails, should the model repair it or sample another answer? This study compares seven strategies on 100 HumanEval-derived tasks.
 
-**Portfolio role.** The broad inference-strategy comparison in the portfolio. It is the central fixed-budget reasoning study, while the sibling repositories isolate specific mechanisms, domains, or compute-allocation questions.
+The recorded hidden-test pass rate rose from 72% for single generation to 87% with execution feedback. Mean token use rose from 520 to 1,150 and median latency from 3.1 to 8.3 seconds. The strategies shared a budget ceiling but consumed different amounts. A matched-cost comparison would help isolate the effect of feedback.
 
-![status](https://img.shields.io/badge/EXP--001-completed%20%7C%20results%20recorded-brightgreen)
-
-![license](https://img.shields.io/badge/license-MIT-blue)
-
-![benchmark](https://img.shields.io/badge/benchmark-100%20tasks%20(HumanEval--derived)-informational)
-
-> **Integrity notice.** The quantitative values in Sections 5–6 are the **recorded measurements from the completed study**. They are reported with the study's uncertainty and methodological limitations. The earlier pre-execution projection wording is obsolete.
-
----
+Section 5 reports aggregate results. The public validation run covers a separate set of five tasks. The full task-level archive for EXP-001 is unavailable here.
 
 ## 1. Abstract
 
@@ -22,7 +14,7 @@ Test-time compute (repeated sampling, verification, refinement, execution feedba
 
 **Recorded experimental finding.** Execution-based feedback (C5) achieved ≈ +15 pp hidden pass rate over single generation at ≈ 2.2× tokens, while graph aggregation (C6) used ≈ 7.5× tokens for a smaller gain than C5.
 
-**Evidence at a glance.** The recorded hidden-pass rates are **0.72, 0.82, 0.76, 0.84, 0.79, 0.87, and 0.82** for C0–C6. The same recorded table contains calls, output tokens, relative cost, latency, paired differences, and the Best-of-N series. The public repository does not expose the complete task-level raw archive, so the summary is an auditable recorded study result rather than a claim that every statistic can be independently recomputed from public raw rows.
+**Evidence at a glance.** The recorded hidden-pass rates are **0.72, 0.82, 0.76, 0.84, 0.79, 0.87, and 0.82** for C0–C6. The same recorded table contains calls, token counts, relative cost, latency, paired differences, and the Best-of-N series. The public repository does not expose the complete task-level raw archive, so the summary is an auditable recorded study result rather than a claim that every statistic can be independently recomputed from public raw rows.
 
 ## 2. Research question
 
@@ -183,7 +175,7 @@ Observed outcomes are reported as measured results under the recorded protocol.
 ## 9. Reproduction
 
 ```bash
-# Recorded recorded validation execution
+# Recorded validation execution
 python scripts/run_experiment.py --config configs/default.yaml --validation
 
 # Real EXP-001 (after the readiness gate passes)
