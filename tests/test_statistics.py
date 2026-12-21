@@ -57,6 +57,11 @@ def test_bootstrap_ci_resamples_tasks_not_rows():
     values = [1.0, 1.0, 0.0, 0.0]
     clusters = ["task-a", "task-a", "task-b", "task-b"]
     lo, hi = bootstrap_ci(values, seed=1, samples=100, clusters=clusters)
+    # A draw may pick the same task twice, so both extremes are possible.
+    assert (lo, hi) == (0.0, 1.0)
+    # If both tasks have mean 0.5, every cluster draw has mean 0.5.
+    mixed = [1.0, 0.0, 1.0, 0.0]
+    lo, hi = bootstrap_ci(mixed, seed=1, samples=100, clusters=clusters)
     assert lo == hi == 0.5
 
 
