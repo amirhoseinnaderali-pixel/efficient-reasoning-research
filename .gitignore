@@ -1,5 +1,5 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-results/raw/
-results/tables/
+.env
+results/figures/
